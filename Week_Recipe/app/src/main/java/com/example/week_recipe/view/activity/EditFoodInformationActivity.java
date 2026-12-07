@@ -78,6 +78,10 @@ public class EditFoodInformationActivity extends AppCompatActivity implements QR
             saveButton.setVisibility(View.VISIBLE);
             qrCodeScanFragment.stopCamera();
             qrCodeScanFragment.getView().setVisibility(View.INVISIBLE);
+
+            if (oldFood.getName()==null) {
+                super.onBackPressed();
+            }
         }
         else
         {
@@ -144,7 +148,7 @@ public class EditFoodInformationActivity extends AppCompatActivity implements QR
     {
         if (isScanning)
         {
-
+            return;
         }
         else
         {

@@ -1,6 +1,7 @@
 package com.example.week_recipe.utility;
 
-
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.ImageFormat;
@@ -14,6 +15,8 @@ import android.os.Build;
 import android.util.Size;
 import android.view.SurfaceHolder;
 import android.view.ViewGroup;
+
+import androidx.core.content.ContextCompat;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -35,6 +38,7 @@ public class CameraInterface {
     private Bitmap preview;
     private Bitmap picture;
     private int numOfUse;
+    private boolean flashLightIsOpen;
 
     public static CameraInterface getInstance(){
         if(cameraInterface == null){
@@ -45,6 +49,7 @@ public class CameraInterface {
 
     private CameraInterface()
     {
+        flashLightIsOpen = false;
         numOfUse = 0;
         shutterCallback = new Camera.ShutterCallback() {
             @Override
@@ -88,14 +93,16 @@ public class CameraInterface {
 
     public void openCamera(CameraOpenOverCallback callback) {
         numOfUse++;
-        if (camera != null)
+        if (camera == null)
         {
-            stopCamera();
+            camera = Camera.open();
+            parameters = camera.getParameters();
         }
-        camera = Camera.open();
-        parameters = camera.getParameters();
-        parameters.setFocusMode(Camera.Parameters.FLASH_MODE_AUTO);
-        callback.cameraHasOpened();
+        //parameters.setFocusMode(Camera.Parameters.FLASH_MODE_AUTO);
+        if (callback!=null)
+        {
+            callback.cameraHasOpened();
+        }
     }
 
     public void stopCamera(){
@@ -113,10 +120,34 @@ public class CameraInterface {
             previewByte = null;
             preview = null;
             picture = null;
+            flashLightIsOpen = false;
         }
     }
 
-    public void startPreview(SurfaceHolder holder,boolean startAutoFocus)
+    public void openFlashLight()
+    {
+        if (camera!=null&&parameters!=null) {
+            parameters.setFlashMode(Camera.Parameters.FLASH_MODE_TORCH);
+            camera.setParameters(parameters);
+            flashLightIsOpen = true;
+        }
+    }
+
+    public void closeFlashLight()
+    {
+        if (camera!=null&&parameters!=null)
+        {
+            parameters.setFlashMode(Camera.Parameters.FLASH_MODE_OFF);
+            camera.setParameters(parameters);
+            flashLightIsOpen = false;
+        }
+    }
+
+    public boolean isFlashLightIsOpen() {
+        return flashLightIsOpen;
+    }
+
+    public void startPreview(SurfaceHolder holder, int width, int height, boolean startAutoFocus)
     {
         if (isPreviewing)
         {
@@ -126,17 +157,26 @@ public class CameraInterface {
 
         if(camera != null)
         {
-            Camera.Size maxSize = parameters.getSupportedPreviewSizes().get(0);
-            parameters.setPreviewSize(maxSize.width/2,maxSize.height/2);
+            previewSize = parameters.getPreviewSize();
+
+            //choose preview size by window width
+            List<Camera.Size> sizes = parameters.getSupportedPreviewSizes();
+            int reduceHeight = height;
+            for (int x=sizes.size()-1;x>-1;x--)
+            {
+                float ratio = (float) sizes.get(x).width/sizes.get(x).height;
+                int reduce = (int) (height-width*ratio);
+                if (reduce>0&&reduce<reduceHeight)
+                {
+                    previewSize = sizes.get(x);
+                    reduceHeight = reduce;
+                }
+            }
+
+            parameters.setPreviewSize(previewSize.width,previewSize.height);
             camera.setParameters(parameters);
             previewSize = parameters.getPreviewSize();
             pictureSize = parameters.getPictureSize();
-
-            List<Camera.Size> sizes = parameters.getSupportedPreviewSizes();
-            for (int x=0;x<sizes.size();x++)
-            {
-                System.out.println(x+":"+sizes.get(x).width+"x"+sizes.get(x).height);
-            }
 
             try {
                 camera.setPreviewDisplay(holder);

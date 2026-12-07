@@ -1,23 +1,25 @@
 package com.example.week_recipe.view.fragment;
 
-import android.content.Context;
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
-import android.graphics.Point;
-import android.hardware.Camera;
+import android.graphics.PorterDuff;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 
-import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import android.os.Handler;
 import android.os.Message;
 import android.view.LayoutInflater;
-import android.view.SurfaceHolder;
-import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,27 +28,37 @@ import com.example.week_recipe.utility.CameraInterface;
 import com.example.week_recipe.utility.MyPicture;
 import com.example.week_recipe.utility.MyQRCode;
 import com.example.week_recipe.view.myView.CameraSurfaceView;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 import java.io.IOException;
 
 public class QRCodeScanFragment extends Fragment{
-    private final static int HAS_NEW_DECODE_MESSAGE = 1001;
+    private final static int HAS_NEW_DECODE_MESSAGE = 1101;
+    private final static int NOT_FOUND_Q_R_CODE = 1102;
+    private final static int IMAGE_FROM_PHOTO = 1001;
     private View view;
     private CameraSurfaceView surfaceView;
-    //private ImageView imageView;
     private TextView decodeTextView;
     private String decodeMessage;
     private Bitmap decodeBitmap;
     private Boolean needDecode;
+    private FloatingActionButton chooseImageButton;
+    private FloatingActionButton controlCameraButton;
+    private FloatingActionButton controlFlashlightButton;
     private DecodeQRCodeListener listener;
     private boolean isOpen;
 
     private Handler handler = new Handler() {
         @Override
         public void handleMessage(Message msg) {
-            if (msg.what == HAS_NEW_DECODE_MESSAGE) {
-                decodeTextView.setText(decodeMessage);
-                //imageView.setImageBitmap(decodeBitmap);
+            switch (msg.what)
+            {
+                case HAS_NEW_DECODE_MESSAGE:
+                    decodeTextView.setText(decodeMessage);
+                    break;
+                case NOT_FOUND_Q_R_CODE:
+                    Toast.makeText(getContext(), getString(R.string.error_qrCodeNotFound), Toast.LENGTH_SHORT).show();
+                    break;
             }
         }
     };
@@ -58,7 +70,44 @@ public class QRCodeScanFragment extends Fragment{
         view = inflater.inflate(R.layout.fragment_q_r_code_scan, container, false);
         init();
         bind();
+        setListener();
         return view;
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        switch (requestCode)
+        {
+            case IMAGE_FROM_PHOTO:
+                if (data!=null)
+                {
+                    Uri uri = data.getData();
+
+                    new Thread(()->{
+                    Bitmap read = MyPicture.getBitmapByUri(uri);
+                    if (read!=null)
+                    {
+                        String info = MyQRCode.decodeQRCode(read);
+                        if (info==null)
+                        {
+                            read = MyPicture.getBinarizationBitmapBaseOnOriginalBitmap(read,true);
+                            info = MyQRCode.decodeQRCode(read);
+                        }
+                        if(info!=null)
+                        {
+                            updateDecodeMessage(info,read);
+                        }
+                        else
+                        {
+                            Message message = new Message();
+                            message.what = NOT_FOUND_Q_R_CODE;
+                            handler.sendMessage(message);
+                        }
+                    }
+                    }).start();
+                }
+                break;
+        }
     }
 
     @Override
@@ -85,7 +134,33 @@ public class QRCodeScanFragment extends Fragment{
     {
         surfaceView = view.findViewById(R.id.fragment_QRCodeScan_surfaceView);
         decodeTextView = view.findViewById(R.id.fragment_QRCodeScan_decodeTextView);
-        //imageView = view.findViewById(R.id.fragment_QRCodeScan_imageView);
+        chooseImageButton = view.findViewById(R.id.fragment_QRCodeScan_chooseImageButton);
+        controlCameraButton = view.findViewById(R.id.fragment_QRCodeScan_controlCameraButton);
+        controlFlashlightButton = view.findViewById(R.id.fragment_QRCodeScan_controlFlashlightButton);
+        updateControlFlashlightButtonStatus();
+    }
+
+    private void setListener()
+    {
+        chooseImageButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                selectImageFromLocal();
+            }
+        });
+        controlCameraButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                clickControlCameraButton();
+            }
+        });
+        controlFlashlightButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                clickControlFlashlightButton();
+                updateControlFlashlightButtonStatus();
+            }
+        });
     }
 
     private void updateDecodeMessage(String newMessage,Bitmap bitmap)
@@ -101,12 +176,56 @@ public class QRCodeScanFragment extends Fragment{
         handler.sendMessage(message);
     }
 
+    private Boolean hasCameraPermission() {
+        return ContextCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode,
+            String[] permissions,
+            int[] grantResults) {
+
+        super.onRequestPermissionsResult(
+                requestCode, permissions, grantResults);
+
+        if (requestCode == 1001) {
+            if (grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+
+                openCamera(listener);
+
+            } else {
+                Toast.makeText(requireContext(),
+                        getString(R.string.msg_requireCameraPermission),
+                        Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+
     public void openCamera(DecodeQRCodeListener listener)
     {
-        decodeMessage = null;
-        decodeBitmap = null;
-        decodeTextView.setText(null);
+        if (!hasCameraPermission()) {
+            requestPermissions(
+                    new String[]{Manifest.permission.CAMERA},
+                    1001
+            );
+
+            return;
+        }
+
         this.listener = listener;
+        decodeMessage = null;
+        decodeTextView.setText(null);
+
+        if (listener!=null)
+        {
+            controlCameraButton.setVisibility(View.GONE);
+        }
 
         if (checkCamera())
         {
@@ -134,7 +253,6 @@ public class QRCodeScanFragment extends Fragment{
                         {
                             updateDecodeMessage(message,preview);
                         }
-
                     }
                     else
                     {
@@ -147,7 +265,9 @@ public class QRCodeScanFragment extends Fragment{
                 }
             }).start();
             isOpen = true;
+            Toast.makeText(getContext(), getString(R.string.msg_cameraOn), Toast.LENGTH_SHORT).show();
         }
+        updateControlCameraButtonStatus();
     }
 
     public Bitmap getDecodeBitmap() {
@@ -166,21 +286,99 @@ public class QRCodeScanFragment extends Fragment{
     {
         surfaceView.stopCamera();
         needDecode = false;
-        decodeMessage = null;
+        // decodeMessage = null;
         decodeBitmap = null;
-        decodeTextView.setText(null);
+        //decodeTextView.setText(null);
         isOpen = false;
+        updateControlCameraButtonStatus();
+        updateControlFlashlightButtonStatus();
     }
 
     private boolean checkCamera()
     {
         if (surfaceView.checkCamera()) {
-            Toast.makeText(getContext(), "搜索到摄像头", Toast.LENGTH_SHORT).show();
             return true;
         } else {
-            Toast.makeText(getContext(), "未检测到摄像头", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), getString(R.string.error_cameraNotFound), Toast.LENGTH_SHORT).show();
             return false;
         }
+    }
+
+    private void clickControlCameraButton()
+    {
+        if (isOpen)
+        {
+            stopCamera();
+        }
+        else
+        {
+            openCamera(listener);
+        }
+    }
+
+    private void updateControlCameraButtonStatus()
+    {
+        if (isOpen)
+        {
+            @SuppressLint("ResourceType") ColorStateList colorStateList = ContextCompat.getColorStateList(getContext(), R.color.button_background1);
+            controlCameraButton.setBackgroundTintMode(PorterDuff.Mode.SRC_ATOP);
+            controlCameraButton.setBackgroundTintList(colorStateList);
+        }
+        else
+        {
+            @SuppressLint("ResourceType") ColorStateList colorStateList = ContextCompat.getColorStateList(getContext(), R.color.button_background2);
+            controlCameraButton.setBackgroundTintMode(PorterDuff.Mode.SRC_ATOP);
+            controlCameraButton.setBackgroundTintList(colorStateList);
+        }
+    }
+
+    private void clickControlFlashlightButton()
+    {
+        if (!surfaceView.isOpen())
+        {
+            Toast.makeText(getContext(), getString(R.string.msg_requireCameraOn), Toast.LENGTH_SHORT).show();
+        }
+        else
+        {
+            if (CameraInterface.getInstance().isFlashLightIsOpen())
+            {
+                CameraInterface.getInstance().closeFlashLight();
+            }
+            else
+            {
+                CameraInterface.getInstance().openFlashLight();
+            }
+        }
+    }
+
+    private void updateControlFlashlightButtonStatus()
+    {
+        if (CameraInterface.getInstance().isFlashLightIsOpen())
+        {
+            @SuppressLint("ResourceType") ColorStateList colorStateList = ContextCompat.getColorStateList(getContext(), R.color.button_background1);
+            controlFlashlightButton.setBackgroundTintMode(PorterDuff.Mode.SRC_ATOP);
+            controlFlashlightButton.setBackgroundTintList(colorStateList);
+        }
+        else
+        {
+            @SuppressLint("ResourceType") ColorStateList colorStateList = ContextCompat.getColorStateList(getContext(), R.color.button_background2);
+            controlFlashlightButton.setBackgroundTintMode(PorterDuff.Mode.SRC_ATOP);
+            controlFlashlightButton.setBackgroundTintList(colorStateList);
+        }
+    }
+
+    private void selectImageFromLocal() {
+        Intent intent;
+        if (Build.VERSION.SDK_INT < 19)
+        {
+            intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.setType("image/*");
+        }
+        else
+        {
+            intent = new Intent(Intent.ACTION_PICK, android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+        }
+        startActivityForResult(intent,IMAGE_FROM_PHOTO);
     }
 
     public interface DecodeQRCodeListener

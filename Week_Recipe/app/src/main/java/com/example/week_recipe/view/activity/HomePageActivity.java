@@ -104,6 +104,7 @@ public class HomePageActivity extends AppCompatActivity {
                 break;
             case R.id.nav_settingsFragment:
             case R.id.nav_pictureProcessingFragment:
+            case R.id.nav_qrCodeScanFragment:
                 navController.navigate(R.id.nav_userInformationFragment);
                 break;
         }
@@ -124,7 +125,8 @@ public class HomePageActivity extends AppCompatActivity {
                 R.id.nav_todayRecipeFragment,
                 R.id.nav_weekRecipeFragment,
                 R.id.nav_userInformationFragment,
-                R.id.nav_pictureProcessingFragment)
+                R.id.nav_pictureProcessingFragment,
+                R.id.nav_qrCodeScanFragment)
                 .setOpenableLayout(layout)
                 .build();
         NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);

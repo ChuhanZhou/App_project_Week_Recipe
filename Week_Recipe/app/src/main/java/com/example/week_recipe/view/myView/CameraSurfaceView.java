@@ -3,27 +3,23 @@ package com.example.week_recipe.view.myView;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
-import android.graphics.RectF;
 import android.hardware.Camera;
 import android.util.AttributeSet;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
-import com.example.week_recipe.R;
 import com.example.week_recipe.utility.CameraInterface;
-import com.example.week_recipe.utility.MyPicture;
 
 public class CameraSurfaceView extends SurfaceView implements SurfaceHolder.Callback, CameraInterface.CameraOpenOverCallback {
 
     private Context context;
     private SurfaceHolder surfaceHolder;
     private boolean isOpen;
+    private int windowWidth = -1;
+    private int windowHeight = -1;
 
     public CameraSurfaceView(Context context) {
         super(context);
@@ -43,9 +39,14 @@ public class CameraSurfaceView extends SurfaceView implements SurfaceHolder.Call
     @Override
     public void surfaceCreated(@NonNull SurfaceHolder holder) {
         surfaceHolder = holder;
+        if (windowWidth ==-1&& windowHeight ==-1)
+        {
+            windowWidth = getWidth();
+            windowHeight = getHeight();
+        }
         if (isOpen)
         {
-            CameraInterface.getInstance().startPreview(surfaceHolder,true);
+            CameraInterface.getInstance().startPreview(surfaceHolder,getWidth(),getHeight(),true);
         }
     }
 
@@ -92,16 +93,20 @@ public class CameraSurfaceView extends SurfaceView implements SurfaceHolder.Call
         return CameraInterface.getInstance().getPreview();
     }
 
+    public boolean isOpen() {
+        return isOpen;
+    }
+
     @Override
     public void cameraHasOpened() {
         isOpen = true;
-        CameraInterface.getInstance().startPreview(surfaceHolder,true);
+        CameraInterface.getInstance().startPreview(surfaceHolder, windowWidth, windowHeight,true);
 
         Camera.Size size = CameraInterface.getInstance().getPreviewSize();
         ViewGroup.LayoutParams layoutParams = getLayoutParams();
         float previewRatio = (float) size.width / size.height;
-        layoutParams.width = getWidth();
-        layoutParams.height = (int) (getWidth()*previewRatio);
+        layoutParams.width = windowWidth;
+        layoutParams.height = (int) (windowWidth *previewRatio);
         setLayoutParams(layoutParams);
     }
 }

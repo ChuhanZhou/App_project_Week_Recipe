@@ -5,7 +5,7 @@ public class UserSetting {
 
     public UserSetting()
     {
-        useOnlineDatabase = true;
+        useOnlineDatabase = false;
     }
 
     public void setUseOnlineDatabase(boolean useOnlineDatabase) {

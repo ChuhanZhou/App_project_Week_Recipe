@@ -6,6 +6,23 @@
     android:layout_height="match_parent"
     tools:context=".view.fragment.AddFoodToFoodListFragment">
 
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fragment_addFoodToFoodList_qrCodeScanButton"
+        style="@style/Button_QRCodeScan"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="25dp"
+        android:layout_marginRight="25dp"
+        android:layout_marginBottom="25dp"
+        android:clickable="true"
+        android:focusable="true"
+        app:layout_constraintBottom_toTopOf="@+id/fragment_addFoodToFoodList_createFoodTextView"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="1" />
+
     <fragment
         android:id="@+id/fragment_addFoodToFoodList_setFoodInformationFragment"
         android:name="com.example.week_recipe.view.fragment.SetFoodInformationFragment"
@@ -13,6 +30,18 @@
         android:layout_height="0dp"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@+id/fragment_addFoodToFoodList_createFoodTextView"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:layout="@layout/fragment_set_food_information" />
+
+    <fragment
+        android:id="@+id/fragment_addFoodToFoodList_qrScanFragment"
+        android:name="com.example.week_recipe.view.fragment.QRCodeScanFragment"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"

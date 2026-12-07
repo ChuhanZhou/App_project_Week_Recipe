@@ -30,4 +30,9 @@
         android:name="com.example.week_recipe.view.fragment.PictureProcessingFragment"
         android:label="@string/title_pictureProcessing"
         tools:layout="@layout/fragment_picture_processing" />
+    <fragment
+        android:id="@+id/nav_qrCodeScanFragment"
+        android:name="com.example.week_recipe.view.fragment.QRCodeScanFragment"
+        android:label="@string/title_QRCodeScan"
+        tools:layout="@layout/fragment_q_r_code_scan" />
 </navigation>

@@ -62,6 +62,14 @@
 
     <string name="nullData">空值</string>
 
+    <string name="error_firebase">谷歌服务或Firebase数据库出现问题，请尝试使用本地电子邮件账户。</string>
+    <string name="error_qrCodeNotFound">未识别到二维码</string>
+    <string name="error_cameraNotFound">未检测到摄像头</string>
+
+    <string name="msg_cameraOn">开启摄像头</string>
+    <string name="msg_requireCameraPermission">需要摄像头权限才能扫描二维码</string>
+    <string name="msg_requireCameraOn">需开启摄像头</string>
+
     <string name="title_homepage">主页</string>
     <string name="title_setting">设置</string>
     <string name="title_pictureProcessing">图片处理(测试)</string>

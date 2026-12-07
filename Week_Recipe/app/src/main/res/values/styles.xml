@@ -49,4 +49,39 @@
         <item name="background">@color/button_background1</item>
         <item name="backgroundTint">@color/button_background1</item>
     </style>
+    <style name="Button_ChooseImage">
+        <item name="android:src">@drawable/ic_button_chooseimage_dark</item>
+        <item name="tint">#FFFFFF</item>
+        <item name="android:alpha">1</item>
+        <item name="background">@color/button_background1</item>
+        <item name="backgroundTint">@color/button_background1</item>
+    </style>
+    <style name="Button_CameraOpen">
+        <item name="android:src">@drawable/ic_button_camera_dark</item>
+        <item name="tint">#FFFFFF</item>
+        <item name="android:alpha">1</item>
+        <item name="background">@color/button_background1</item>
+        <item name="backgroundTint">@color/button_background1</item>
+    </style>
+    <style name="Button_CameraClose">
+        <item name="android:src">@drawable/ic_button_camera_dark</item>
+        <item name="tint">#FFFFFF</item>
+        <item name="android:alpha">1</item>
+        <item name="background">@color/button_background2</item>
+        <item name="backgroundTint">@color/button_background2</item>
+    </style>
+    <style name="Button_FlashlightOpen">
+        <item name="android:src">@drawable/ic_button_light_dark</item>
+        <item name="tint">#FFFFFF</item>
+        <item name="android:alpha">1</item>
+        <item name="background">@color/button_background1</item>
+        <item name="backgroundTint">@color/button_background1</item>
+    </style>
+    <style name="Button_FlashlightClose">
+        <item name="android:src">@drawable/ic_button_light_dark</item>
+        <item name="tint">#FFFFFF</item>
+        <item name="android:alpha">1</item>
+        <item name="background">@color/button_background2</item>
+        <item name="backgroundTint">@color/button_background2</item>
+    </style>
 </resources>

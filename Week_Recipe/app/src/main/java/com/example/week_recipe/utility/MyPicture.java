@@ -1,7 +1,9 @@
 package com.example.week_recipe.utility;
 
 import android.annotation.SuppressLint;
+import android.content.ContentResolver;
 import android.content.Context;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 
 import android.graphics.BitmapFactory;
@@ -14,7 +16,9 @@ import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Build;
+import android.provider.MediaStore;
 
 import androidx.annotation.RequiresApi;
 
@@ -24,6 +28,7 @@ import com.example.week_recipe.model.SystemModelManager;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -54,6 +59,22 @@ public class MyPicture {
     public static Bitmap getBitmapById(int id) {
         return drawableToBitmap(getDrawableById(id));
     }
+
+    public static Bitmap getBitmapByUri(Uri uri)
+    {
+        Bitmap bitmap = null;
+        if (uri != null)
+        {
+            try {
+                ContentResolver cr = context.getContentResolver();
+                bitmap = BitmapFactory.decodeStream(cr.openInputStream(uri));
+            } catch (FileNotFoundException e) {
+                e.printStackTrace();
+            }
+        }
+        return bitmap;
+    }
+
 
     public static Bitmap drawableToBitmap(Drawable drawable) {
         Bitmap bitmap = Bitmap.createBitmap(
@@ -794,7 +815,7 @@ public class MyPicture {
     }
 
     //base on http://www.javashuo.com/article/p-xxqdgcxk-nr.html
-    public static Bitmap brightnessAdjustment(Bitmap bitmap,Bitmap background)
+    public static Bitmap brightnessAdjustment(Bitmap bitmap, Bitmap background)
     {
         int width = bitmap.getWidth();
         int height = bitmap.getHeight();

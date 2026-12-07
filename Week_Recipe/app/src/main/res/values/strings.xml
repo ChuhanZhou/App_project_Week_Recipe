@@ -62,6 +62,14 @@
 
     <string name="nullData">null</string>
 
+    <string name="error_firebase">Something wrong on Google or Firebase database, please try local email account.</string>
+    <string name="error_qrCodeNotFound">Not found QR code</string>
+    <string name="error_cameraNotFound">Not found camera</string>
+
+    <string name="msg_cameraOn">Camera on</string>
+    <string name="msg_requireCameraPermission">Camera permission is required to scan QR codes.</string>
+    <string name="msg_requireCameraOn">Camera access is required.</string>
+
     <string name="title_homepage">Homepage</string>
     <string name="title_setting">Settings</string>
     <string name="title_pictureProcessing">Picture Processing(test)</string>
@@ -79,7 +87,5 @@
     <string name="title_breakfast">Breakfast</string>
     <string name="title_lunch">Lunch</string>
     <string name="title_dinner">Dinner</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 
 </resources>

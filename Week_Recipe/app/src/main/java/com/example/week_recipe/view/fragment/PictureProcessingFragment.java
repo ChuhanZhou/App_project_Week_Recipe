@@ -84,13 +84,33 @@ public class PictureProcessingFragment extends Fragment {
                     titleTextView.setText(titleList.get(0));
 
                     pictureProcessingThread = new Thread(()->{
-                        //showList.add(MyPicture.getBrightnessBackground(MyPicture.bitmapCompressionOnSize(read,1f),5));
-                        //titleList.add("原图->压缩->计算亮度背景(样本范围11x11)");
-                        //updateNewImage();
-
-                        showList.add(MyPicture.getBinarizationBitmapBaseOnOriginalBitmap(read,true,10,2));
+                        Bitmap img = MyPicture.bitmapCompressionOnSize(read,1.25f);
+                        showList.add(img);
                         int width = showList.get(showList.size()-1).getWidth();
                         int height = showList.get(showList.size()-1).getHeight();
+                        titleList.add("原图->压缩 "+width+"x"+height);
+                        updateNewImage();
+
+                        Bitmap bg = MyPicture.getBrightnessBackground(img,5);
+                        showList.add(bg);
+                        titleList.add("原图->压缩->计算亮度背景(样本范围11x11)");
+                        updateNewImage();
+
+                        Bitmap ba = MyPicture.brightnessAdjustment(img,bg);
+                        showList.add(ba);
+                        titleList.add("原图->压缩->计算亮度背景(样本范围11x11)->亮度调整");
+                        updateNewImage();
+
+                        Bitmap bb = MyPicture.getBinarizationBitmap(ba);
+                        showList.add(bb);
+                        width = showList.get(showList.size()-1).getWidth();
+                        height = showList.get(showList.size()-1).getHeight();
+                        titleList.add("原图->压缩->计算亮度背景(样本范围11x11)->亮度调整->二值化 "+width+"x"+height);
+                        updateNewImage();
+
+                        showList.add(MyPicture.getBinarizationBitmapBaseOnOriginalBitmap(read,true,10,2));
+                        width = showList.get(showList.size()-1).getWidth();
+                        height = showList.get(showList.size()-1).getHeight();
                         titleList.add("原图->灰度化->压缩->中值滤波->计算亮度背景(快速)->亮度调整->二值化 "+width+"x"+height
                                 +"\n解码:"+MyQRCode.decodeQRCode(showList.get(showList.size()-1)));
                         updateNewImage();
@@ -134,7 +154,7 @@ public class PictureProcessingFragment extends Fragment {
                     {
                         showIndex++;
                     }
-                    else if (showIndex==showList.size()-1)
+                    else if (showIndex>=showList.size()-1)
                     {
                         showIndex = 0;
                     }

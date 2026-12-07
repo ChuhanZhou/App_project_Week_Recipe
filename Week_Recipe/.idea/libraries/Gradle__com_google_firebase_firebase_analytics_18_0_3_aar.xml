@@ -2,9 +2,11 @@
   <library name="Gradle: com.google.firebase:firebase-analytics:18.0.3@aar">
     <CLASSES>
       <root url="file://$USER_HOME$/.gradle/caches/transforms-2/files-2.1/d31f83ea0068c081cec91f7426b37058/jetified-firebase-analytics-18.0.3/res" />
-      <root url="jar://$USER_HOME$/.gradle/caches/transforms-2/files-2.1/28447aabea859df2eda84ea2342baaae/jetified-firebase-analytics-18.0.3/jars/classes.jar!/" />
       <root url="file://$USER_HOME$/.gradle/caches/transforms-2/files-2.1/28447aabea859df2eda84ea2342baaae/jetified-firebase-analytics-18.0.3/res" />
-      <root url="file://$USER_HOME$/.gradle/caches/transforms-2/files-2.1/28447aabea859df2eda84ea2342baaae/jetified-firebase-analytics-18.0.3/AndroidManifest.xml" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/bbf1cf99aadad613bd64de37db4f6dca/transformed/jetified-firebase-analytics-18.0.3/res" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/03ce69c4c3433d27909382569ba5ae66/transformed/jetified-firebase-analytics-18.0.3/res" />
+      <root url="jar://$USER_HOME$/.gradle/caches/transforms-3/bbf1cf99aadad613bd64de37db4f6dca/transformed/jetified-firebase-analytics-18.0.3/jars/classes.jar!/" />
+      <root url="file://$USER_HOME$/.gradle/caches/transforms-3/bbf1cf99aadad613bd64de37db4f6dca/transformed/jetified-firebase-analytics-18.0.3/AndroidManifest.xml" />
     </CLASSES>
     <JAVADOC>
       <root url="jar://$USER_HOME$/.gradle/caches/modules-2/files-2.1/com.google.firebase/firebase-analytics/18.0.3/c0d58b8efa926b2c607984c54fb3d274490badd1/firebase-analytics-18.0.3-javadoc.jar!/" />

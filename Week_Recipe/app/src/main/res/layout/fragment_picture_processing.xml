@@ -22,7 +22,7 @@
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fragment_pictureProcessing_chooseImageButton"
-        style="@style/Button_Edit"
+        style="@style/Button_ChooseImage"
         android:layout_width="55dp"
         android:layout_height="55dp"
         android:layout_marginEnd="25dp"

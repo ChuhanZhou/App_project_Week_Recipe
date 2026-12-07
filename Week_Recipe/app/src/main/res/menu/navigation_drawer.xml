@@ -19,11 +19,16 @@
             android:title="@string/title_myInformation" />
     </group>
     <group
-        android:id="@+id/test">
+        android:id="@+id/test"
+        android:visible="true">
         <item
             android:id="@+id/nav_pictureProcessingFragment"
             android:icon="@drawable/ic_action_picture_processing"
             android:title="@string/title_pictureProcessing" />
+        <item
+            android:id="@+id/nav_qrCodeScanFragment"
+            android:icon="@drawable/ic_action_picture_processing"
+            android:title="@string/title_QRCodeScan" />
     </group>
     <group
         android:id="@+id/other">
