@@ -5,10 +5,8 @@ Delivered requirements:
 4. User can login the app.
 5. User can know the raw materials that he needs for a week.
 6. User can send picture for recipe.
-8. The app can be networked.
-
-Not delivered requirements:
-7. User can share my plan to another user.
+7. User can share recipe to another user via QR code.
+8. The app can be networked. (Online database is closed)
 
 Link of demo:
 https://youtu.be/vShk17gmmxI
