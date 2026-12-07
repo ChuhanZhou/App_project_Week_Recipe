@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------------------
+# Week Recipe - Git ignore rules
+# Only source code, Gradle wrapper and project documents are tracked.
+# ---------------------------------------------------------------------------
+
+# ---------- OS / editor junk ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# ---------- IntelliJ IDEA / Android Studio ----------
+# Local IDE workspace: caches, indexes, run configurations, module files.
+**/.idea/
+*.iml
+.navigation/
+
+# ---------- Gradle ----------
+# Project-local Gradle cache and build metadata (regenerated on every build).
+**/.gradle/
+# Gradle build output of every module (app/build, ...).
+**/build/
+# Gradle / JVM daemon logs and crash dumps.
+*.log
+
+# ---------- Android build artifacts ----------
+*.apk
+*.aab
+*.ap_
+*.dex
+*.hprof
+captures/
+**/.externalNativeBuild/
+**/.cxx/
+
+# ---------- Machine-specific SDK location ----------
+local.properties
+
+# ---------- Signing secrets ----------
+*.jks
+*.keystore
+keystore.properties
+
+# ---------- Firebase config ----------
+# google-services.json is intentionally NOT ignored: the build needs it.

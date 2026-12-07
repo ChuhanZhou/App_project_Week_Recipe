@@ -2,6 +2,8 @@ package com.example.week_recipe.dao.realtimeDBS;
 
 import android.os.AsyncTask;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
@@ -28,6 +30,12 @@ import java.time.LocalDateTime;
 
 @RequiresApi(api = Build.VERSION_CODES.O)
 public class RealtimeDBController {
+    // The original "week-recipe" project was shut down. This URL is kept only so
+    // the login-time probe has a target; point it at a live Realtime Database to
+    // enable cloud sync again.
+    public static final String DATABASE_URL = "https://week-recipe-default-rtdb.europe-west1.firebasedatabase.app/";
+    private static final int PROBE_TIMEOUT_MS = 5000;
+
     private static RealtimeDBController controller;
     private FirebaseDatabase database;
     private DatabaseReference userDataRef;
@@ -36,6 +44,10 @@ public class RealtimeDBController {
     private boolean databaseOnline;
     private boolean updateImage;
     private boolean useOnlineDatabase;
+
+    public interface DatabaseStatusListener {
+        void onResult(boolean online);
+    }
 
     public static RealtimeDBController getController()
     {
@@ -52,27 +64,116 @@ public class RealtimeDBController {
 
     private RealtimeDBController()
     {
-        databaseOnline = true;
+        // Start offline. The login-time probe (checkDatabaseStatus) decides
+        // whether the Realtime Database is reachable; only then do we connect.
+        databaseOnline = false;
         updateImage = false;
-        useOnlineDatabase = true;
-        database = FirebaseDatabase.getInstance("https://week-recipe-default-rtdb.europe-west1.firebasedatabase.app/");
-        //database.setPersistenceEnabled(true);
-        userDataRef = database.getReference("/userData");
-        imageDataRef = database.getReference("/imageList");
+        useOnlineDatabase = false;
 
-        userDataRef.addValueEventListener(new ValueEventListener() {
+        gson = new Gson();
+    }
+
+    private synchronized void connect()
+    {
+        if (database != null)
+        {
+            return;
+        }
+        try
+        {
+            database = FirebaseDatabase.getInstance(DATABASE_URL);
+            userDataRef = database.getReference("/userData");
+            imageDataRef = database.getReference("/imageList");
+        }
+        catch (RuntimeException e)
+        {
+            database = null;
+            userDataRef = null;
+            imageDataRef = null;
+        }
+    }
+
+    public void setDatabaseOnline(boolean databaseOnline) {
+        if (databaseOnline)
+        {
+            connect();
+        }
+        this.databaseOnline = databaseOnline && database != null;
+    }
+
+    /**
+     * Probes the Realtime Database and reports the result on the main thread.
+     * A successful probe turns cloud sync on; a failure (including a timeout on
+     * a dead project) leaves the controller offline.
+     */
+    public void checkDatabaseStatus(final DatabaseStatusListener listener)
+    {
+        final Handler handler = new Handler(Looper.getMainLooper());
+        final boolean[] finished = {false};
+        final ValueEventListener[] listenerHolder = new ValueEventListener[1];
+
+        final Runnable timeout = new Runnable() {
+            @Override
+            public void run() {
+                if (finished[0])
+                {
+                    return;
+                }
+                finished[0] = true;
+                if (database != null)
+                {
+                    if (listenerHolder[0] != null)
+                    {
+                        database.getReference(".info/connected").removeEventListener(listenerHolder[0]);
+                    }
+                    database.goOffline();
+                }
+                setDatabaseOnline(false);
+                listener.onResult(false);
+            }
+        };
+
+        connect();
+        if (database == null)
+        {
+            setDatabaseOnline(false);
+            listener.onResult(false);
+            return;
+        }
+
+        // Force a fresh connection attempt, so a previously failed probe does not
+        // leave the SDK stuck offline.
+        database.goOnline();
+
+        final DatabaseReference connectedRef = database.getReference(".info/connected");
+        listenerHolder[0] = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-
+                Boolean connected = snapshot.getValue(Boolean.class);
+                if (Boolean.TRUE.equals(connected) && !finished[0])
+                {
+                    finished[0] = true;
+                    handler.removeCallbacks(timeout);
+                    connectedRef.removeEventListener(listenerHolder[0]);
+                    setDatabaseOnline(true);
+                    listener.onResult(true);
+                }
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                databaseOnline = false;
+                if (finished[0])
+                {
+                    return;
+                }
+                finished[0] = true;
+                handler.removeCallbacks(timeout);
+                setDatabaseOnline(false);
+                listener.onResult(false);
             }
-        });
-
-        gson = new Gson();
+        };
+        connectedRef.addValueEventListener(listenerHolder[0]);
+        handler.postDelayed(timeout, PROBE_TIMEOUT_MS);
     }
 
     public UserData getUserData(String email)

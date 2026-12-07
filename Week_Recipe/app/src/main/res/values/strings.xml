@@ -14,6 +14,7 @@
 
     <string name="button_login">Login</string>
     <string name="button_register">Register</string>
+    <string name="button_signInGoogle">Sign in with Google</string>
     <string name="button_save">Save</string>
     <string name="button_back">Back</string>
     <string name="button_add">Add</string>
@@ -63,6 +64,7 @@
     <string name="nullData">null</string>
 
     <string name="error_firebase">Something wrong on Google or Firebase database, please try local email account.</string>
+    <string name="error_onlineDatabaseUnavailable">Cannot connect to the online database. Switched to local mode.</string>
     <string name="error_qrCodeNotFound">Not found QR code</string>
     <string name="error_cameraNotFound">Not found camera</string>
 

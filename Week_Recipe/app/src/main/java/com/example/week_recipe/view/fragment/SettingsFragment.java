@@ -21,15 +21,16 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import com.example.week_recipe.R;
+import com.example.week_recipe.dao.realtimeDBS.RealtimeDBController;
 import com.example.week_recipe.model.domain.user.UserSetting;
 import com.example.week_recipe.utility.MyString;
 import com.example.week_recipe.view.activity.HomePageActivity;
 import com.example.week_recipe.view.activity.LoginActivity;
 import com.example.week_recipe.viewModel.AddFoodToMyDailyRecipeListViewModel;
 import com.example.week_recipe.viewModel.SettingsViewModel;
-import com.firebase.ui.auth.AuthUI;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 
@@ -42,6 +43,9 @@ public class SettingsFragment extends Fragment {
     private CheckBox checkBox;
     private UserSetting setting;
     private SettingsViewModel viewModel;
+    private RealtimeDBController realtimeDBController;
+    private boolean ignoreCheckBoxChange = false;
+    private Context appContext;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -59,8 +63,10 @@ public class SettingsFragment extends Fragment {
         checkBox = view.findViewById(R.id.fragment_settings_useOnlineDatabaseCheckBox);
         userNameEditText = view.findViewById(R.id.fragment_settings_userNameEditText);
         viewModel = new ViewModelProvider(this).get(SettingsViewModel.class);
+        appContext = view.getContext().getApplicationContext();
 
         setting = viewModel.getUserSetting();
+        realtimeDBController = RealtimeDBController.getController();
 
         checkBox.setChecked(setting.isUseOnlineDatabase());
         userNameEditText.setText(viewModel.getUserName());
@@ -93,16 +99,50 @@ public class SettingsFragment extends Fragment {
         checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                setting.setUseOnlineDatabase(isChecked);
-                viewModel.updateUserSetting(setting);
+                if (ignoreCheckBoxChange) {
+                    return;
+                }
+                if (!isChecked) {
+                    setting.setUseOnlineDatabase(false);
+                    viewModel.updateUserSetting(setting);
+                    return;
+                }
+                // User just enabled online sync: verify the Realtime Database first.
+                realtimeDBController.checkDatabaseStatus(new RealtimeDBController.DatabaseStatusListener() {
+                    @Override
+                    public void onResult(boolean online) {
+                        if (online) {
+                            setting.setUseOnlineDatabase(true);
+                            viewModel.updateUserSetting(setting);
+                        } else {
+                            setting.setUseOnlineDatabase(false);
+                            viewModel.updateUserSetting(setting);
+                            if (isAdded() && checkBox.isChecked()) {
+                                ignoreCheckBoxChange = true;
+                                checkBox.setChecked(false);
+                                ignoreCheckBoxChange = false;
+                            }
+                            showOnlineDatabaseUnavailableToast();
+                        }
+                    }
+                });
             }
         });
+    }
+
+    private void showOnlineDatabaseUnavailableToast() {
+        // Use the application context so the toast still shows if the settings
+        // screen was closed during the probe.
+        Context context = appContext != null ? appContext : getContext();
+        if (context == null) {
+            return;
+        }
+        Toast.makeText(context, R.string.error_onlineDatabaseUnavailable, Toast.LENGTH_LONG).show();
     }
 
     private void signOut() {
         viewModel.initSystemModel();
         Context context = view.getContext();
-        AuthUI.getInstance().signOut(context);
         MyString.deleteStringInInternalStorage("AutoLogin");
         Intent intent = new Intent(context, LoginActivity.class);
         startActivity(intent);

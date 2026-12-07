@@ -46,6 +46,8 @@ dependencies {
     annotationProcessor 'androidx.room:room-compiler:2.2.6'
     //Firebase
     implementation 'com.firebaseui:firebase-ui-auth:7.2.0'
+    //Google Sign-In (verify a Google account's e-mail without Firebase)
+    implementation 'com.google.android.gms:play-services-auth:19.2.0'
     // Import the Firebase BoM
     implementation platform('com.google.firebase:firebase-bom:27.1.0')
     // Add the dependency for the Firebase SDK for Google Analytics

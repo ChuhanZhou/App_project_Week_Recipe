@@ -96,25 +96,13 @@ public class Repository implements PropertyChangeListener {
 
     public UserData getUserDataByEmail(String email)
     {
+        // Firebase Realtime Database is shut down, so the app runs fully offline.
         UserData localData = userDataDao.getUserDataByEmail(email);
-        if (localData.getSetting().isUseOnlineDatabase())
+        if (localData == null)
         {
-            LocalDateTime onlineUpdateTime = realtimeDatabaseController.getUpdateTime(email);
-            if (onlineUpdateTime!=null&&onlineUpdateTime.isAfter(localData.getUpdateTimeInLocalDateTime()))
-            {
-                return realtimeDatabaseController.getUserData(email);
-            }
-            else
-            {
-                realtimeDatabaseController.updateUserData(localData);
-                return localData;
-            }
+            localData = new UserData(email, "User" + email.hashCode());
         }
-        else
-        {
-            realtimeDatabaseController.setUseOnlineDatabase(false);
-            return localData;
-        }
+        return localData;
     }
 
     public void updateUserData(UserData userData)

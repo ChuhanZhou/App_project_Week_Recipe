@@ -14,6 +14,7 @@
 
     <string name="button_login">登录</string>
     <string name="button_register">注册</string>
+    <string name="button_signInGoogle">使用 Google 登录</string>
     <string name="button_save">保存</string>
     <string name="button_back">返回</string>
     <string name="button_add">添加</string>
@@ -63,6 +64,7 @@
     <string name="nullData">空值</string>
 
     <string name="error_firebase">谷歌服务或Firebase数据库出现问题，请尝试使用本地电子邮件账户。</string>
+    <string name="error_onlineDatabaseUnavailable">无法连接在线数据库，已切换为本地模式。</string>
     <string name="error_qrCodeNotFound">未识别到二维码</string>
     <string name="error_cameraNotFound">未检测到摄像头</string>
 
