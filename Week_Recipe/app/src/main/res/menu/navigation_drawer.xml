@@ -20,7 +20,7 @@
     </group>
     <group
         android:id="@+id/test"
-        android:visible="true">
+        android:visible="false">
         <item
             android:id="@+id/nav_pictureProcessingFragment"
             android:icon="@drawable/ic_action_picture_processing"

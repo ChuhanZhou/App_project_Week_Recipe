@@ -53,8 +53,6 @@ Everything is stored on the device; a Firebase Realtime Database mirror is optio
   food into the current list. Camera permission is requested on demand.
 - Photo-based scanning runs a preprocessing pipeline (grayscale → compression → median
   filter → brightness correction → binarisation) so QR codes in ordinary photos also decode.
-- Two diagnostic screens are available in the drawer (marked *test*): **Picture
-  Processing** shows every step of that pipeline, **QR Code Scan** is a standalone scanner.
 
 ### Online / offline storage
 - **Local first**: Room keeps the account and the per-user data; recipe, food and
@@ -75,7 +73,7 @@ Everything is stored on the device; a Firebase Realtime Database mirror is optio
 | Entry point | Screens |
 |---|---|
 | Bottom navigation | Today Recipe · Week Recipe · My Information |
-| Side drawer | the three tabs · Picture Processing (test) · QR Code Scan (test) · Settings |
+| Side drawer | the three tabs · Settings |
 | Drawer header | Favourite Food · Favourite Recipe |
 | Toolbar | Set by favourite · Save to favourite · Reset date/week · Settings |
 | Stand-alone activities | Login · Statistics · Show Daily Recipe · Add food to daily recipe · Food Information · Edit Food Information · Favourite Food · Favourite Recipe · Set week by favourite |
