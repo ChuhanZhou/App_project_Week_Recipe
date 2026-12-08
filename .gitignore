@@ -26,6 +26,8 @@ desktop.ini
 *.log
 
 # ---------- Android build artifacts ----------
+# dist/ holds the APK copied out by build-release.ps1.
+**/dist/
 *.apk
 *.aab
 *.ap_
@@ -42,6 +44,10 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# ---------- Local developer notes ----------
+# Build/signing/publishing documentation kept out of the public repo (README is user-facing).
+/DEV_NOTES.md
 
 # ---------- Firebase config ----------
 # google-services.json is intentionally NOT ignored: the build needs it.

@@ -36,6 +36,7 @@ public class QRCodeScanFragment extends Fragment{
     private final static int HAS_NEW_DECODE_MESSAGE = 1101;
     private final static int NOT_FOUND_Q_R_CODE = 1102;
     private final static int IMAGE_FROM_PHOTO = 1001;
+    private final static int PERMISSION_REQUEST_CAMERA = 1002;
     private View view;
     private CameraSurfaceView surfaceView;
     private TextView decodeTextView;
@@ -192,16 +193,25 @@ public class QRCodeScanFragment extends Fragment{
         super.onRequestPermissionsResult(
                 requestCode, permissions, grantResults);
 
-        if (requestCode == 1001) {
+        if (requestCode == PERMISSION_REQUEST_CAMERA) {
             if (grantResults.length > 0
                     && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
 
+                // The listener was stored by openCamera() before it asked for the
+                // permission, so handing the field back in resumes the pending scan.
                 openCamera(listener);
 
             } else {
-                Toast.makeText(requireContext(),
-                        getString(R.string.msg_requireCameraPermission),
-                        Toast.LENGTH_LONG).show();
+                if (isAdded()) {
+                    Toast.makeText(requireContext(),
+                            getString(R.string.msg_requireCameraPermission),
+                            Toast.LENGTH_LONG).show();
+                }
+                // Keep the toggle reachable so the user can retry once the
+                // permission is granted from the system settings.
+                if (controlCameraButton != null) {
+                    controlCameraButton.setVisibility(View.VISIBLE);
+                }
             }
         }
     }
@@ -209,18 +219,24 @@ public class QRCodeScanFragment extends Fragment{
 
     public void openCamera(DecodeQRCodeListener listener)
     {
+        // Remember the listener before anything can return early: when the camera
+        // permission is still missing this method returns, and the granted callback
+        // re-enters it through onRequestPermissionsResult(). Assigning the field only
+        // after the permission check left it null on the first run, so the camera
+        // opened without a listener: decoded codes were never forwarded to the caller
+        // (the screen did not navigate back) and the toggle button was never hidden.
+        this.listener = listener;
+        decodeMessage = null;
+        decodeTextView.setText(null);
+
         if (!hasCameraPermission()) {
             requestPermissions(
                     new String[]{Manifest.permission.CAMERA},
-                    1001
+                    PERMISSION_REQUEST_CAMERA
             );
 
             return;
         }
-
-        this.listener = listener;
-        decodeMessage = null;
-        decodeTextView.setText(null);
 
         if (listener!=null)
         {
